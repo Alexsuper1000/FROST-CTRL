@@ -1,0 +1,119 @@
+<?xml version='1.0' encoding='utf-8'?>
+<UANodeSet xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:uax="http://opcfoundation.org/UA/2008/02/Types.xsd" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://opcfoundation.org/UA/2011/03/UANodeSet.xsd">
+  <NamespaceUris>
+    <Uri>urn:frost-ctrl:servidor-refrigeracion</Uri>
+  </NamespaceUris>
+  <Aliases>
+    <Alias Alias="Boolean">i=1</Alias>
+    <Alias Alias="Double">i=11</Alias>
+    <Alias Alias="Organizes">i=35</Alias>
+    <Alias Alias="HasTypeDefinition">i=40</Alias>
+    <Alias Alias="HasProperty">i=46</Alias>
+    <Alias Alias="HasComponent">i=47</Alias>
+    <Alias Alias="EUInformation">i=887</Alias>
+  </Aliases>
+  <UAObject NodeId="ns=1;i=1" BrowseName="1:Compresor" ParentNodeId="i=85">
+    <DisplayName>Compresor del sistema de refrigeracion</DisplayName>
+    <Description>Objeto que agrupa las variables del compresor.</Description>
+    <References>
+      <Reference ReferenceType="Organizes" IsForward="false">i=85</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=58</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=2</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=3</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=4</Reference>
+    </References>
+  </UAObject>
+  <UAVariable NodeId="ns=1;i=2" BrowseName="1:CompressorOn" ParentNodeId="ns=1;i=1" DataType="Boolean">
+    <DisplayName>Estado del compresor</DisplayName>
+    <Description>Indica si el compresor esta encendido o apagado.</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+    </References>
+    <Value>
+      <uax:Boolean>false</uax:Boolean>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=3" BrowseName="1:TemperatureC" ParentNodeId="ns=1;i=1" DataType="Double">
+    <DisplayName>Temperatura del compresor</DisplayName>
+    <Description>Temperatura del compresor en grados Celsius.</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=5</Reference>
+    </References>
+    <Value>
+      <uax:Double>25.0</uax:Double>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=4" BrowseName="1:PowerConsumptionKW" ParentNodeId="ns=1;i=1" DataType="Double">
+    <DisplayName>Consumo electrico</DisplayName>
+    <Description>Potencia electrica instantanea del compresor en kW.</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=6</Reference>
+    </References>
+    <Value>
+      <uax:Double>0.0</uax:Double>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=5" BrowseName="1:EngineeringUnits" ParentNodeId="ns=1;i=3" DataType="EUInformation">
+    <DisplayName>EngineeringUnits</DisplayName>
+    <Description>EngineeringUnits</Description>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=3</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+    </References>
+    <Value>
+      <uax:ExtensionObject>
+        <uax:TypeId>
+          <uax:Identifier>i=887</uax:Identifier>
+        </uax:TypeId>
+        <uax:Body>
+          <uax:EUInformation>
+            <uax:NamespaceUri>http://www.opcfoundation.org/UA/units/un/cefact</uax:NamespaceUri>
+            <uax:UnitId>4408652</uax:UnitId>
+            <uax:DisplayName>
+              <uax:Locale>es-ES</uax:Locale>
+              <uax:Text>°C</uax:Text>
+            </uax:DisplayName>
+            <uax:Description>
+              <uax:Locale>es-ES</uax:Locale>
+              <uax:Text>Grado Celsius</uax:Text>
+            </uax:Description>
+          </uax:EUInformation>
+        </uax:Body>
+      </uax:ExtensionObject>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=6" BrowseName="1:EngineeringUnits" ParentNodeId="ns=1;i=4" DataType="EUInformation">
+    <DisplayName>EngineeringUnits</DisplayName>
+    <Description>EngineeringUnits</Description>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=4</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+    </References>
+    <Value>
+      <uax:ExtensionObject>
+        <uax:TypeId>
+          <uax:Identifier>i=887</uax:Identifier>
+        </uax:TypeId>
+        <uax:Body>
+          <uax:EUInformation>
+            <uax:NamespaceUri>http://www.opcfoundation.org/UA/units/un/cefact</uax:NamespaceUri>
+            <uax:UnitId>4937556</uax:UnitId>
+            <uax:DisplayName>
+              <uax:Locale>es-ES</uax:Locale>
+              <uax:Text>kW</uax:Text>
+            </uax:DisplayName>
+            <uax:Description>
+              <uax:Locale>es-ES</uax:Locale>
+              <uax:Text>Kilovatio</uax:Text>
+            </uax:Description>
+          </uax:EUInformation>
+        </uax:Body>
+      </uax:ExtensionObject>
+    </Value>
+  </UAVariable>
+</UANodeSet>
