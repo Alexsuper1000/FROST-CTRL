@@ -1,0 +1,31 @@
+{
+  "servidores": [
+    {
+      "nombre": "Ambiental",
+      "activo": true,
+      "endpoint": "opc.tcp://localhost:4841/frostctrl/ambiental/",
+      "namespace_uri": "urn:frost-ctrl:servidor-ambiental",
+      "objeto": "Ambiente",
+      "variables": {
+        "TemperatureC": {"tipo": "Double", "unidad": "°C"},
+        "HumidityPct": {"tipo": "Double", "unidad": "%"}
+      }
+    },
+    {
+      "nombre": "Refrigeración",
+      "activo": false,
+      "endpoint": null,
+      "namespace_uri": null,
+      "objeto": null,
+      "variables": {}
+    },
+    {
+      "nombre": "Acceso y carga",
+      "activo": false,
+      "endpoint": null,
+      "namespace_uri": null,
+      "objeto": null,
+      "variables": {}
+    }
+  ]
+}
