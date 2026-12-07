@@ -1,31 +1,149 @@
 {
+  "actualizacion_s": 5,
+  "reintento_s": 5,
+  "caducidad_s": 15,
   "servidores": [
     {
+      "id": "ambiental",
       "nombre": "Ambiental",
       "activo": true,
       "endpoint": "opc.tcp://localhost:4841/frostctrl/ambiental/",
       "namespace_uri": "urn:frost-ctrl:servidor-ambiental",
       "objeto": "Ambiente",
       "variables": {
-        "TemperatureC": {"tipo": "Double", "unidad": "°C"},
-        "HumidityPct": {"tipo": "Double", "unidad": "%"}
-      }
+        "TemperatureC": {
+          "tipo": "Double",
+          "unidad": "°C"
+        },
+        "HumidityPct": {
+          "tipo": "Double",
+          "unidad": "%"
+        },
+        "HighTemperatureAlarm": {
+          "tipo": "Boolean",
+          "opcional": true,
+          "alarma": true
+        },
+        "ProcessStateValid": {
+          "tipo": "Boolean",
+          "opcional": true
+        },
+        "ReceivedDoorOpen": {
+          "tipo": "Boolean",
+          "opcional": true
+        },
+        "ReceivedCompressorOn": {
+          "tipo": "Boolean",
+          "opcional": true
+        }
+      },
+      "metodos": [
+        "UpdateProcessState"
+      ]
     },
     {
+      "id": "refrigeracion",
       "nombre": "Refrigeración",
-      "activo": false,
-      "endpoint": null,
-      "namespace_uri": null,
-      "objeto": null,
-      "variables": {}
+      "activo": true,
+      "endpoint": "opc.tcp://localhost:4842/frostctrl/refrigeracion/",
+      "namespace_uri": "urn:frost-ctrl:servidor-refrigeracion",
+      "objeto": "Compresor",
+      "variables": {
+        "CompressorOn": {
+          "tipo": "Boolean"
+        },
+        "TemperatureC": {
+          "tipo": "Double",
+          "unidad": "°C"
+        },
+        "PowerConsumptionKW": {
+          "tipo": "Double",
+          "unidad": "kW"
+        },
+        "AutomaticMode": {
+          "tipo": "Boolean",
+          "opcional": true
+        },
+        "AmbientTemperatureC": {
+          "tipo": "Double",
+          "unidad": "°C",
+          "opcional": true
+        },
+        "CommunicationError": {
+          "tipo": "Boolean",
+          "opcional": true
+        },
+        "EnergyConsumptionKWh": {
+          "tipo": "Double",
+          "unidad": "kWh",
+          "opcional": true
+        },
+        "OverheatingAlarm": {
+          "tipo": "Boolean",
+          "opcional": true,
+          "alarma": true
+        },
+        "StartThresholdC": {
+          "tipo": "Double",
+          "unidad": "°C",
+          "opcional": true
+        },
+        "StopThresholdC": {
+          "tipo": "Double",
+          "unidad": "°C",
+          "opcional": true
+        },
+        "OverheatingThresholdC": {
+          "tipo": "Double",
+          "unidad": "°C",
+          "opcional": true
+        },
+        "RecoveryThresholdC": {
+          "tipo": "Double",
+          "unidad": "°C",
+          "opcional": true
+        }
+      },
+      "metodos": [
+        "StartCompressor",
+        "StopCompressor",
+        "EnableAutomatic",
+        "EnableManual"
+      ]
     },
     {
+      "id": "acceso",
       "nombre": "Acceso y carga",
-      "activo": false,
-      "endpoint": null,
-      "namespace_uri": null,
-      "objeto": null,
-      "variables": {}
+      "activo": true,
+      "endpoint": "opc.tcp://localhost:4843/frostctrl/acceso/",
+      "namespace_uri": "urn:frost-ctrl:servidor-acceso",
+      "objeto": "Acceso",
+      "variables": {
+        "DoorOpen": {
+          "tipo": "Boolean"
+        },
+        "ProductQuantity": {
+          "tipo": "Int64",
+          "unidad": "uds.",
+          "opcional": true
+        },
+        "DoorOpenTime": {
+          "tipo": "Double",
+          "unidad": "s",
+          "opcional": true
+        },
+        "DoorOpenAlarm": {
+          "tipo": "Boolean",
+          "opcional": true,
+          "alarma": true
+        }
+      },
+      "metodos": [
+        "AbrirPuerta",
+        "CerrarPuerta",
+        "CargarMercancia",
+        "DescargarMercancia"
+      ]
     }
   ]
 }
