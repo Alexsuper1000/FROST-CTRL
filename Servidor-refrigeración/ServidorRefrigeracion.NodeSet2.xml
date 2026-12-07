@@ -1,8 +1,17 @@
 <?xml version='1.0' encoding='utf-8'?>
-<UANodeSet xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:uax="http://opcfoundation.org/UA/2008/02/Types.xsd" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://opcfoundation.org/UA/2011/03/UANodeSet.xsd">
+<UANodeSet xmlns="http://opcfoundation.org/UA/2011/03/UANodeSet.xsd" xmlns:uax="http://opcfoundation.org/UA/2008/02/Types.xsd" LastModified="2026-12-07T00:00:00Z">
   <NamespaceUris>
     <Uri>urn:frost-ctrl:servidor-refrigeracion</Uri>
+    <Uri>http://opcfoundation.org/UA/DI/</Uri>
+    <Uri>http://opcfoundation.org/UA/Machinery/</Uri>
   </NamespaceUris>
+  <Models>
+    <Model ModelUri="urn:frost-ctrl:servidor-refrigeracion" Version="2.0.0" PublicationDate="2026-12-07T00:00:00Z">
+      <RequiredModel ModelUri="http://opcfoundation.org/UA/" Version="1.05.02" PublicationDate="2022-10-01T00:00:00Z" />
+      <RequiredModel ModelUri="http://opcfoundation.org/UA/DI/" Version="1.04.0" PublicationDate="2022-11-03T00:00:00Z" />
+      <RequiredModel ModelUri="http://opcfoundation.org/UA/Machinery/" Version="1.03.0" PublicationDate="2023-08-01T00:00:00Z" />
+    </Model>
+  </Models>
   <Aliases>
     <Alias Alias="Boolean">i=1</Alias>
     <Alias Alias="Double">i=11</Alias>
@@ -11,6 +20,9 @@
     <Alias Alias="HasProperty">i=46</Alias>
     <Alias Alias="HasComponent">i=47</Alias>
     <Alias Alias="EUInformation">i=887</Alias>
+    <Alias Alias="String">i=12</Alias>
+    <Alias Alias="LocalizedText">i=21</Alias>
+    <Alias Alias="HasAddIn">i=17604</Alias>
   </Aliases>
   <UAObject NodeId="ns=1;i=1" BrowseName="1:Compresor" ParentNodeId="i=85">
     <DisplayName>Compresor del sistema de refrigeracion</DisplayName>
@@ -21,6 +33,20 @@
       <Reference ReferenceType="HasComponent">ns=1;i=2</Reference>
       <Reference ReferenceType="HasComponent">ns=1;i=3</Reference>
       <Reference ReferenceType="HasComponent">ns=1;i=4</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=7</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=8</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=9</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=10</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=11</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=12</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=13</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=14</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=15</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=30</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=31</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=32</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=33</Reference>
+      <Reference ReferenceType="HasAddIn">ns=1;i=100</Reference>
     </References>
   </UAObject>
   <UAVariable NodeId="ns=1;i=2" BrowseName="1:CompressorOn" ParentNodeId="ns=1;i=1" DataType="Boolean">
@@ -58,7 +84,7 @@
       <uax:Double>0.0</uax:Double>
     </Value>
   </UAVariable>
-  <UAVariable NodeId="ns=1;i=5" BrowseName="1:EngineeringUnits" ParentNodeId="ns=1;i=3" DataType="EUInformation">
+  <UAVariable NodeId="ns=1;i=5" BrowseName="EngineeringUnits" ParentNodeId="ns=1;i=3" DataType="EUInformation">
     <DisplayName>EngineeringUnits</DisplayName>
     <Description>EngineeringUnits</Description>
     <References>
@@ -68,7 +94,7 @@
     <Value>
       <uax:ExtensionObject>
         <uax:TypeId>
-          <uax:Identifier>i=887</uax:Identifier>
+          <uax:Identifier>i=888</uax:Identifier>
         </uax:TypeId>
         <uax:Body>
           <uax:EUInformation>
@@ -87,7 +113,7 @@
       </uax:ExtensionObject>
     </Value>
   </UAVariable>
-  <UAVariable NodeId="ns=1;i=6" BrowseName="1:EngineeringUnits" ParentNodeId="ns=1;i=4" DataType="EUInformation">
+  <UAVariable NodeId="ns=1;i=6" BrowseName="EngineeringUnits" ParentNodeId="ns=1;i=4" DataType="EUInformation">
     <DisplayName>EngineeringUnits</DisplayName>
     <Description>EngineeringUnits</Description>
     <References>
@@ -97,7 +123,7 @@
     <Value>
       <uax:ExtensionObject>
         <uax:TypeId>
-          <uax:Identifier>i=887</uax:Identifier>
+          <uax:Identifier>i=888</uax:Identifier>
         </uax:TypeId>
         <uax:Body>
           <uax:EUInformation>
@@ -114,6 +140,369 @@
           </uax:EUInformation>
         </uax:Body>
       </uax:ExtensionObject>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=7" BrowseName="1:AutomaticMode" ParentNodeId="ns=1;i=1" DataType="Boolean" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>Modo automatico</DisplayName>
+    <Description>True: control por histéresis; False: control manual.</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+    </References>
+    <Value>
+      <uax:Boolean>true</uax:Boolean>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=8" BrowseName="1:AmbientTemperatureC" ParentNodeId="ns=1;i=1" DataType="Double" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>Temperatura ambiental</DisplayName>
+    <Description>Última temperatura ambiental recibida; válida sólo sin CommunicationError.</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=16</Reference>
+    </References>
+    <Value>
+      <uax:Double>0.0</uax:Double>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=9" BrowseName="1:CommunicationError" ParentNodeId="ns=1;i=1" DataType="Boolean" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>Error de comunicacion</DisplayName>
+    <Description>No se dispone de una lectura ambiental válida.</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+    </References>
+    <Value>
+      <uax:Boolean>true</uax:Boolean>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=10" BrowseName="1:EnergyConsumptionKWh" ParentNodeId="ns=1;i=1" DataType="Double" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>Energia acumulada</DisplayName>
+    <Description>Energía acumulada desde el arranque en kWh.</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=17</Reference>
+    </References>
+    <Value>
+      <uax:Double>0.0</uax:Double>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=11" BrowseName="1:OverheatingAlarm" ParentNodeId="ns=1;i=1" DataType="Boolean" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>Alarma sobrecalentamiento</DisplayName>
+    <Description>Alarma booleana con parada por sobrecalentamiento.</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+    </References>
+    <Value>
+      <uax:Boolean>false</uax:Boolean>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=12" BrowseName="1:StartThresholdC" ParentNodeId="ns=1;i=1" DataType="Double" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>Umbral encendido</DisplayName>
+    <Description>Umbral superior de encendido automático.</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=18</Reference>
+    </References>
+    <Value>
+      <uax:Double>6.0</uax:Double>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=13" BrowseName="1:StopThresholdC" ParentNodeId="ns=1;i=1" DataType="Double" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>Umbral apagado</DisplayName>
+    <Description>Umbral inferior de apagado automático.</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=19</Reference>
+    </References>
+    <Value>
+      <uax:Double>3.0</uax:Double>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=14" BrowseName="1:OverheatingThresholdC" ParentNodeId="ns=1;i=1" DataType="Double" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>Umbral alarma</DisplayName>
+    <Description>Umbral de activación de la alarma.</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=20</Reference>
+    </References>
+    <Value>
+      <uax:Double>70.0</uax:Double>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=15" BrowseName="1:RecoveryThresholdC" ParentNodeId="ns=1;i=1" DataType="Double" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>Umbral rearme</DisplayName>
+    <Description>Umbral de recuperación de la alarma.</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=21</Reference>
+    </References>
+    <Value>
+      <uax:Double>60.0</uax:Double>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=16" BrowseName="EngineeringUnits" ParentNodeId="ns=1;i=8" DataType="EUInformation" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>EngineeringUnits</DisplayName>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=8</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+    </References>
+    <Value>
+      <uax:ExtensionObject>
+        <uax:TypeId>
+          <uax:Identifier>i=888</uax:Identifier>
+        </uax:TypeId>
+        <uax:Body>
+          <uax:EUInformation>
+            <uax:NamespaceUri>http://www.opcfoundation.org/UA/units/un/cefact</uax:NamespaceUri>
+            <uax:UnitId>4408652</uax:UnitId>
+            <uax:DisplayName>
+              <uax:Locale>es-ES</uax:Locale>
+              <uax:Text>°C</uax:Text>
+            </uax:DisplayName>
+            <uax:Description>
+              <uax:Locale>es-ES</uax:Locale>
+              <uax:Text>Grado Celsius</uax:Text>
+            </uax:Description>
+          </uax:EUInformation>
+        </uax:Body>
+      </uax:ExtensionObject>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=17" BrowseName="EngineeringUnits" ParentNodeId="ns=1;i=10" DataType="EUInformation" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>EngineeringUnits</DisplayName>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=10</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+    </References>
+    <Value>
+      <uax:ExtensionObject>
+        <uax:TypeId>
+          <uax:Identifier>i=888</uax:Identifier>
+        </uax:TypeId>
+        <uax:Body>
+          <uax:EUInformation>
+            <uax:NamespaceUri>http://www.opcfoundation.org/UA/units/un/cefact</uax:NamespaceUri>
+            <uax:UnitId>4937544</uax:UnitId>
+            <uax:DisplayName>
+              <uax:Locale>es-ES</uax:Locale>
+              <uax:Text>kWh</uax:Text>
+            </uax:DisplayName>
+            <uax:Description>
+              <uax:Locale>es-ES</uax:Locale>
+              <uax:Text>Kilovatio hora</uax:Text>
+            </uax:Description>
+          </uax:EUInformation>
+        </uax:Body>
+      </uax:ExtensionObject>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=18" BrowseName="EngineeringUnits" ParentNodeId="ns=1;i=12" DataType="EUInformation" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>EngineeringUnits</DisplayName>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=12</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+    </References>
+    <Value>
+      <uax:ExtensionObject>
+        <uax:TypeId>
+          <uax:Identifier>i=888</uax:Identifier>
+        </uax:TypeId>
+        <uax:Body>
+          <uax:EUInformation>
+            <uax:NamespaceUri>http://www.opcfoundation.org/UA/units/un/cefact</uax:NamespaceUri>
+            <uax:UnitId>4408652</uax:UnitId>
+            <uax:DisplayName>
+              <uax:Locale>es-ES</uax:Locale>
+              <uax:Text>°C</uax:Text>
+            </uax:DisplayName>
+            <uax:Description>
+              <uax:Locale>es-ES</uax:Locale>
+              <uax:Text>Grado Celsius</uax:Text>
+            </uax:Description>
+          </uax:EUInformation>
+        </uax:Body>
+      </uax:ExtensionObject>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=19" BrowseName="EngineeringUnits" ParentNodeId="ns=1;i=13" DataType="EUInformation" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>EngineeringUnits</DisplayName>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=13</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+    </References>
+    <Value>
+      <uax:ExtensionObject>
+        <uax:TypeId>
+          <uax:Identifier>i=888</uax:Identifier>
+        </uax:TypeId>
+        <uax:Body>
+          <uax:EUInformation>
+            <uax:NamespaceUri>http://www.opcfoundation.org/UA/units/un/cefact</uax:NamespaceUri>
+            <uax:UnitId>4408652</uax:UnitId>
+            <uax:DisplayName>
+              <uax:Locale>es-ES</uax:Locale>
+              <uax:Text>°C</uax:Text>
+            </uax:DisplayName>
+            <uax:Description>
+              <uax:Locale>es-ES</uax:Locale>
+              <uax:Text>Grado Celsius</uax:Text>
+            </uax:Description>
+          </uax:EUInformation>
+        </uax:Body>
+      </uax:ExtensionObject>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=20" BrowseName="EngineeringUnits" ParentNodeId="ns=1;i=14" DataType="EUInformation" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>EngineeringUnits</DisplayName>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=14</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+    </References>
+    <Value>
+      <uax:ExtensionObject>
+        <uax:TypeId>
+          <uax:Identifier>i=888</uax:Identifier>
+        </uax:TypeId>
+        <uax:Body>
+          <uax:EUInformation>
+            <uax:NamespaceUri>http://www.opcfoundation.org/UA/units/un/cefact</uax:NamespaceUri>
+            <uax:UnitId>4408652</uax:UnitId>
+            <uax:DisplayName>
+              <uax:Locale>es-ES</uax:Locale>
+              <uax:Text>°C</uax:Text>
+            </uax:DisplayName>
+            <uax:Description>
+              <uax:Locale>es-ES</uax:Locale>
+              <uax:Text>Grado Celsius</uax:Text>
+            </uax:Description>
+          </uax:EUInformation>
+        </uax:Body>
+      </uax:ExtensionObject>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=21" BrowseName="EngineeringUnits" ParentNodeId="ns=1;i=15" DataType="EUInformation" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>EngineeringUnits</DisplayName>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=15</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+    </References>
+    <Value>
+      <uax:ExtensionObject>
+        <uax:TypeId>
+          <uax:Identifier>i=888</uax:Identifier>
+        </uax:TypeId>
+        <uax:Body>
+          <uax:EUInformation>
+            <uax:NamespaceUri>http://www.opcfoundation.org/UA/units/un/cefact</uax:NamespaceUri>
+            <uax:UnitId>4408652</uax:UnitId>
+            <uax:DisplayName>
+              <uax:Locale>es-ES</uax:Locale>
+              <uax:Text>°C</uax:Text>
+            </uax:DisplayName>
+            <uax:Description>
+              <uax:Locale>es-ES</uax:Locale>
+              <uax:Text>Grado Celsius</uax:Text>
+            </uax:Description>
+          </uax:EUInformation>
+        </uax:Body>
+      </uax:ExtensionObject>
+    </Value>
+  </UAVariable>
+  <UAMethod NodeId="ns=1;i=30" BrowseName="1:StartCompressor" ParentNodeId="ns=1;i=1" Executable="true" UserExecutable="true">
+    <DisplayName>StartCompressor</DisplayName>
+    <Description>Pasa a manual y enciende salvo alarma activa.</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+    </References>
+  </UAMethod>
+  <UAMethod NodeId="ns=1;i=31" BrowseName="1:StopCompressor" ParentNodeId="ns=1;i=1" Executable="true" UserExecutable="true">
+    <DisplayName>StopCompressor</DisplayName>
+    <Description>Pasa a manual y apaga.</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+    </References>
+  </UAMethod>
+  <UAMethod NodeId="ns=1;i=32" BrowseName="1:EnableAutomatic" ParentNodeId="ns=1;i=1" Executable="true" UserExecutable="true">
+    <DisplayName>EnableAutomatic</DisplayName>
+    <Description>Activa el control automático por histéresis.</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+    </References>
+  </UAMethod>
+  <UAMethod NodeId="ns=1;i=33" BrowseName="1:EnableManual" ParentNodeId="ns=1;i=1" Executable="true" UserExecutable="true">
+    <DisplayName>EnableManual</DisplayName>
+    <Description>Activa manual manteniendo el estado actual.</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+    </References>
+  </UAMethod>
+  <UAObject NodeId="ns=1;i=100" BrowseName="2:Identification" ParentNodeId="ns=1;i=1">
+    <DisplayName>Identification</DisplayName>
+    <Description>Identificación simulada mediante MachineryComponentIdentificationType.</Description>
+    <References>
+      <Reference ReferenceType="HasAddIn" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">ns=3;i=1005</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=101</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=102</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=103</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=104</Reference>
+    </References>
+  </UAObject>
+  <UAVariable NodeId="ns=1;i=101" BrowseName="2:Manufacturer" ParentNodeId="ns=1;i=100" DataType="LocalizedText" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>Manufacturer</DisplayName>
+    <Description>Identificación ficticia para el proyecto.</Description>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=100</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+    </References>
+    <Value>
+      <uax:LocalizedText>
+        <uax:Locale>es-ES</uax:Locale>
+        <uax:Text>FROST-CTRL (simulado)</uax:Text>
+      </uax:LocalizedText>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=102" BrowseName="2:Model" ParentNodeId="ns=1;i=100" DataType="LocalizedText" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>Model</DisplayName>
+    <Description>Identificación ficticia para el proyecto.</Description>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=100</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+    </References>
+    <Value>
+      <uax:LocalizedText>
+        <uax:Locale>es-ES</uax:Locale>
+        <uax:Text>FC-2026</uax:Text>
+      </uax:LocalizedText>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=103" BrowseName="2:SerialNumber" ParentNodeId="ns=1;i=100" DataType="String" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>SerialNumber</DisplayName>
+    <Description>Identificación ficticia para el proyecto.</Description>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=100</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+    </References>
+    <Value>
+      <uax:String>COMP-001</uax:String>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=104" BrowseName="2:ProductCode" ParentNodeId="ns=1;i=100" DataType="String" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>ProductCode</DisplayName>
+    <Description>Identificación ficticia para el proyecto.</Description>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=100</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+    </References>
+    <Value>
+      <uax:String>FC-COMP</uax:String>
     </Value>
   </UAVariable>
 </UANodeSet>
