@@ -43,10 +43,6 @@ Mira la terminal del cliente. Cambia `DoorOpen` y aparece `[COORDINACIÓN]` al i
 - Si un servidor se cae, su conexión se reintenta. `instantanea()` deja sus valores como `None` para que una futura interfaz pueda distinguirlos de valores válidos como `False`.
 - `--orden` abre una conexión corta al servidor que ejecuta el método. Pulsa **Ctrl+C** para detener la monitorización.
 
-## Prueba completa
+## Prueba de reconexión
 
-Con los puertos 4841–4843 libres, arranca la prueba desde la raíz. Usa copias de los servidores y guarda sus registros bajo `carlos_cliente-opcua/.pruebas-sprint2/`.
-
-```powershell
-.\carlos_cliente-opcua\.venv\Scripts\python.exe -B -X utf8 carlos_cliente-opcua\prueba_sprint2.py
-```
+Con los tres servidores conectados, detén solo el de acceso con **Ctrl+C**. Comprueba que el cliente sigue mostrando lecturas de los otros dos. Vuelve a arrancar acceso y comprueba que el cliente se reconecta y vuelve a mostrar `DoorOpen`.
