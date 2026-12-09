@@ -28,6 +28,46 @@ def crear_unidad(unit_id, simbolo, descripcion):
     return unidad
 
 
+async def crear_sensor_di(server, idx, temperatura, humedad):
+    # Importar DI y usar su DeviceType para el sensor de la cámara.
+    ruta_di = Path(__file__).resolve().parent / "Opc.Ua.Di.NodeSet2.xml"
+    await server.import_xml(str(ruta_di))
+    idx_di = await server.get_namespace_index("http://opcfoundation.org/UA/DI/")
+    print("Modelo DI importado correctamente")
+
+    # Crear un tipo concreto a partir del DeviceType oficial
+    tipo_dispositivo = server.get_node(ua.NodeId(1002, idx_di))
+    tipo_sensor = await tipo_dispositivo.add_object_type(idx, "EnvironmentalSensorType")
+
+    # Crear el sensor dentro del DeviceSet oficial
+    device_set = server.get_node(ua.NodeId(5001, idx_di))
+    sensor = await device_set.add_object(
+        idx, "EnvironmentalSensor", tipo_sensor.nodeid,
+        instantiate_optional=False
+    )
+
+    # Rellenar las propiedades heredadas del modelo DI
+    propiedades = {
+        "Manufacturer": ua.LocalizedText("FROST-CTRL"),
+        "Model": ua.LocalizedText("Environmental Sensor"),
+        "SerialNumber": "ENV-001",
+        "HardwareRevision": "1.0",
+        "SoftwareRevision": "2.0",
+        "DeviceRevision": "1.0",
+        "DeviceManual": "",
+        "RevisionCounter": ua.Variant(-1, ua.VariantType.Int32)
+    }
+
+    for nombre, valor in propiedades.items():
+        propiedad = await sensor.get_child(f"{idx_di}:{nombre}")
+        await propiedad.write_value(valor)
+
+    # Compartir las variables originales, sin duplicarlas
+    await sensor.add_reference(temperatura, ua.ObjectIds.HasComponent)
+    await sensor.add_reference(humedad, ua.ObjectIds.HasComponent)
+    print("Sensor ambiental DI configurado")
+
+
 async def main():
 
     # 1. Crear y configurar el servidor
@@ -112,43 +152,7 @@ async def main():
     await configurar_texto(alarma, ua.AttributeIds.Description, "Alarma a partir de 6 grados Celsius.")
     await configurar_texto(estado_valido, ua.AttributeIds.Description, "Estados recibidos hace menos de 60 segundos.")
 
-    # 7.1. Incorporar OPC UA for Devices (DI)
-    ruta_di = Path(__file__).resolve().parent / "Opc.Ua.Di.NodeSet2.xml"
-    await server.import_xml(str(ruta_di))
-    idx_di = await server.get_namespace_index("http://opcfoundation.org/UA/DI/")
-    print("Modelo DI importado correctamente")
-
-    # Crear un tipo concreto a partir del DeviceType oficial
-    tipo_dispositivo = server.get_node(ua.NodeId(1002, idx_di))
-    tipo_sensor = await tipo_dispositivo.add_object_type(idx, "EnvironmentalSensorType")
-
-    # Crear el sensor dentro del DeviceSet oficial
-    device_set = server.get_node(ua.NodeId(5001, idx_di))
-    sensor = await device_set.add_object(
-        idx, "EnvironmentalSensor", tipo_sensor.nodeid,
-        instantiate_optional=False
-    )
-
-    # Rellenar las propiedades heredadas del modelo DI
-    propiedades = {
-        "Manufacturer": ua.LocalizedText("FROST-CTRL"),
-        "Model": ua.LocalizedText("Environmental Sensor"),
-        "SerialNumber": "ENV-001",
-        "HardwareRevision": "1.0",
-        "SoftwareRevision": "2.0",
-        "DeviceRevision": "1.0",
-        "DeviceManual": "",
-        "RevisionCounter": ua.Variant(-1, ua.VariantType.Int32)
-    }
-
-    for nombre, valor in propiedades.items():
-        propiedad = await sensor.get_child(f"{idx_di}:{nombre}")
-        await propiedad.write_value(valor)
-
-    # Compartir las variables originales, sin duplicarlas
-    await sensor.add_reference(temperatura, ua.ObjectIds.HasComponent)
-    await sensor.add_reference(humedad, ua.ObjectIds.HasComponent)
-    print("Sensor ambiental DI configurado")
+    await crear_sensor_di(server, idx, temperatura, humedad)
 
     # 8. Exportar el modelo de informacion
     ruta_nodeset = Path(__file__).resolve().parent / "ServidorAmbiental.NodeSet2.xml"

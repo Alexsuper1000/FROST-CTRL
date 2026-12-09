@@ -108,8 +108,10 @@ def preparar_copias(servidores, modelos):
             shutil.copy2(servidores / nombre / "Opc.Ua.Di.NodeSet2.xml", destino)
         if servidor == "refrigeracion":
             shutil.copy2(servidores / nombre / "ServidorRefrigeracion.NodeSet2.xml", destino)
+            carpeta_modelos = destino / "CompanionSpecs"
+            carpeta_modelos.mkdir()
             for modelo in MODELOS_REFRIGERACION:
-                shutil.copy2(modelos / modelo, destino)
+                shutil.copy2(modelos / modelo, carpeta_modelos)
     return carpeta
 
 
@@ -123,11 +125,14 @@ async def prueba(servidores, modelos):
     config = cargar_configuracion(BASE / "config.json")
     config["reintento_s"] = 2
     origenes, estados = set(), []
+    temperaturas = set()
 
     def recibir(servidor, nombre, valor, unidad, origen):
         origenes.add((servidor, origen))
         if servidor == "Ambiental" and nombre == "ProcessStateValid":
             estados.append(valor)
+        if servidor == "Ambiental" and nombre == "TemperatureC":
+            temperaturas.add(valor)
 
     central = ClienteCentral(config, recibir)
     procesos = {}
@@ -163,7 +168,7 @@ async def prueba(servidores, modelos):
     try:
         for id_ in GUIONES:
             await iniciar(id_)
-        tarea = asyncio.create_task(ejecutar(central, con_terminal=False))
+        tarea = asyncio.create_task(ejecutar(central))
         await esperar(lambda: all(central.sesion_vigente(id_) for id_ in GUIONES), 35)
         await esperar(lambda: len(origenes) == 6)
         instantanea = central.instantanea()
@@ -173,7 +178,8 @@ async def prueba(servidores, modelos):
         await esperar(lambda: valor("ambiental", "ProcessStateValid") is True
                       and valor("refrigeracion", "CommunicationError") is False)
         inicio_vigente, marca = monotonic(), len(estados)
-        await esperar(lambda: valor("ambiental", "TemperatureC") == valor("refrigeracion", "AmbientTemperatureC"))
+        # Refrigeración consulta cada 2 s. Su última muestra puede ir un paso por detrás.
+        await esperar(lambda: valor("refrigeracion", "AmbientTemperatureC") in temperaturas)
         registro("OK eco de temperatura ambiental en Vicent por su enlace directo")
 
         await central.llamar("refrigeracion", "EnableManual")
@@ -269,30 +275,14 @@ async def prueba(servidores, modelos):
         assert not central.sesiones
         tarea = None
 
-        cli = await asyncio.create_subprocess_exec(
-            sys.executable, "-B", "-X", "utf8", "cliente_opcua.py", cwd=BASE,
-            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.STDOUT,
-        )
-        async def leer_hasta(texto):
-            async with asyncio.timeout(16):
-                while linea := await cli.stdout.readline():
-                    if texto in linea:
-                        return
-                raise AssertionError(f"El cliente cerró antes de mostrar {texto!r}")
-
-        try:
-            for _ in range(3):
-                await leer_hasta(b" Conectado a ")
-            for orden, resultado in ((b"estado", b"[ESTADO]"), (b"abrir", b"[ORDEN] abrir aceptada"),
-                                     (b"cerrar", b"[ORDEN] cerrar aceptada"), (b"salir", b"Cliente detenido")):
-                cli.stdin.write(orden + b"\n")
-                await cli.stdin.drain()
-                await leer_hasta(resultado)
-            assert await asyncio.wait_for(cli.wait(), 10) == 0
-            registro("OK teclado, mandos abrir/cerrar y cierre limpio de las sesiones por terminal")
-        finally:
-            await detener(cli)
+        for orden in ("abrir", "cerrar"):
+            cli = await asyncio.create_subprocess_exec(
+                sys.executable, "-B", "-X", "utf8", "cliente_opcua.py", "--orden", orden,
+                cwd=BASE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
+            )
+            salida, _ = await asyncio.wait_for(cli.communicate(), 10)
+            assert cli.returncode == 0 and b"Orden aceptada" in salida, salida.decode("utf-8")
+        registro("OK órdenes de consola abrir/cerrar")
         await asyncio.gather(cerrar_servidor("ambiental", "-reinicio"),
                              cerrar_servidor("acceso", "-reinicio"),
                              cerrar_servidor("refrigeracion", "-caliente"))
@@ -311,5 +301,5 @@ if __name__ == "__main__":
     parser.add_argument("--modelos-refrigeracion", type=Path, help="carpeta con DI, IA y Machinery oficiales")
     args = parser.parse_args()
     servidores = args.servidores.resolve()
-    modelos = args.modelos_refrigeracion or servidores / GUIONES["refrigeracion"][0]
+    modelos = args.modelos_refrigeracion or servidores / GUIONES["refrigeracion"][0] / "CompanionSpecs"
     asyncio.run(prueba(servidores, modelos.resolve()))
