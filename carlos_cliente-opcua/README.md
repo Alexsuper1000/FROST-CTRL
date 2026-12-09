@@ -1,48 +1,51 @@
-# Cliente OPC UA · Sprint 2
+Cliente OPC UA - Carlos
 
-El cliente lee y se suscribe a las variables de los tres servidores. También pasa al servidor ambiental el estado de la puerta y del compresor.
+Se conecta a los tres servidores, recibe sus valores y le dice al ambiental si la puerta está abierta y si el compresor está encendido.
 
-## Arranque en PowerShell
+Abre FROST-CTRL en VS Code. Todos estos comandos son para Linux y se ponen desde la carpeta FROST-CTRL.
 
-Desde la raíz del proyecto, prepara Python una vez:
+Esto se hace solo la primera vez:
 
-```powershell
-python -m venv carlos_cliente-opcua\.venv
-.\carlos_cliente-opcua\.venv\Scripts\python.exe -m pip install -r carlos_cliente-opcua\requirements.txt
-```
+python3 -m venv carlos_cliente-opcua/.venv
 
-Abre cuatro terminales en esa misma carpeta. Ejecuta un comando en cada una:
+carlos_cliente-opcua/.venv/bin/python -m pip install -r carlos_cliente-opcua/requirements.txt
 
-```powershell
-.\carlos_cliente-opcua\.venv\Scripts\python.exe -X utf8 servidor-ambiental\servidor_ambiental.py
-.\carlos_cliente-opcua\.venv\Scripts\python.exe -X utf8 'Servidor-refrigeración\servidor_refrigeracion.py'
-.\carlos_cliente-opcua\.venv\Scripts\python.exe -X utf8 servidor-acceso\servidor_acceso.py
-.\carlos_cliente-opcua\.venv\Scripts\python.exe -X utf8 carlos_cliente-opcua\cliente_opcua.py
-```
+Abre cuatro terminales. En la primera arranca el ambiental:
 
-Ambiental y Acceso regeneran sus XML al arrancar. Si quieres conservar los XML versionados mientras haces la demo, ejecuta sus servidores desde una copia. Refrigeración carga los XML incluidos y puede arrancar sin Internet.
+carlos_cliente-opcua/.venv/bin/python -u servidor-ambiental/servidor-ambiental/servidor_ambiental.py
 
-## Prueba de la puerta
+En la segunda, refrigeración:
 
-Con el cliente recibiendo datos, abre otra terminal en la raíz y ejecuta:
+carlos_cliente-opcua/.venv/bin/python -u "Servidor-refrigeración/servidor_refrigeracion.py"
 
-```powershell
-$pythonProyecto = '.\carlos_cliente-opcua\.venv\Scripts\python.exe'
-& $pythonProyecto -X utf8 carlos_cliente-opcua\cliente_opcua.py --orden abrir
-# Espera a ver el cambio de la puerta antes de cerrar.
-& $pythonProyecto -X utf8 carlos_cliente-opcua\cliente_opcua.py --orden cerrar
-```
+En la tercera, acceso:
 
-Mira la terminal del cliente. Cambia `DoorOpen` y aparece `[COORDINACIÓN]` al informar al ambiental. Si dejas la puerta abierta 30 segundos, aparece `DoorOpenAlarm`. También puedes probar `--orden cargar 3`, `--orden descargar 2`, `--orden manual`, `--orden encender`, `--orden apagar` y `--orden automatico`.
+carlos_cliente-opcua/.venv/bin/python -u servidor-acceso/servidor_acceso.py
 
-## Cómo funciona
+En la cuarta, este cliente:
 
-- `config.json` contiene las direcciones, los objetos y las variables. Se busca el índice del namespace por su URI.
-- El cliente lee el valor inicial, se suscribe y guarda el último valor de cada variable.
-- Si cambian la puerta o el compresor, el cliente llama a `UpdateProcessState`. Mientras haya datos válidos vuelve a enviarlos cada cinco segundos. Refrigeración lee la temperatura ambiental directamente.
-- Si un servidor se cae, su conexión se reintenta. `instantanea()` deja sus valores como `None` para que una futura interfaz pueda distinguirlos de valores válidos como `False`.
-- `--orden` abre una conexión corta al servidor que ejecuta el método. Pulsa **Ctrl+C** para detener la monitorización.
+carlos_cliente-opcua/.venv/bin/python -u carlos_cliente-opcua/cliente_opcua.py
 
-## Prueba de reconexión
+Déjalas abiertas. El cliente va mostrando los valores que recibe. Para parar cada programa, pulsa Ctrl+C en su terminal.
 
-Con los tres servidores conectados, detén solo el de acceso con **Ctrl+C**. Comprueba que el cliente sigue mostrando lecturas de los otros dos. Vuelve a arrancar acceso y comprueba que el cliente se reconecta y vuelve a mostrar `DoorOpen`.
+Para abrir la puerta desde una quinta terminal, también en FROST-CTRL:
+
+carlos_cliente-opcua/.venv/bin/python carlos_cliente-opcua/cliente_opcua.py --orden abrir
+
+Para cerrarla:
+
+carlos_cliente-opcua/.venv/bin/python carlos_cliente-opcua/cliente_opcua.py --orden cerrar
+
+Puedes cambiar abrir por cargar 3, descargar 2, encender, apagar, automatico o manual, según lo que quieras hacer.
+
+Para verlo en Browser, abre una pestaña por servidor y pon estas direcciones:
+
+opc.tcp://localhost:4841/frostctrl/ambiental/
+
+opc.tcp://localhost:4842/frostctrl/refrigeracion/
+
+opc.tcp://localhost:4843/frostctrl/acceso/
+
+Elige None y Anonymous en las tres conexiones. Busca el objeto de cada servidor, selecciona sus variables y dale a Monitor Data con el botón derecho. El cliente de Carlos no tiene una dirección propia para Browser; las conexiones son a los tres servidores.
+
+Mantén el cliente abierto mientras usas Browser para que siga pasando los estados al ambiental. Las direcciones actuales son para tenerlo todo en el mismo ordenador.

@@ -1,21 +1,25 @@
-# Servidor de refrigeración · Sprint 2
+Servidor de refrigeración - Vicent
 
-El servidor lee la temperatura del aire del servidor ambiental. En automático, enciende el compresor a partir de 6 °C y lo apaga a 3 °C. Entre ambos límites conserva la decisión anterior. En manual se puede encender y apagar desde el cliente de Carlos.
+Lee la temperatura del ambiental y controla el compresor. En automático enciende a 6 grados y apaga a 3. También muestra la temperatura del compresor, la potencia y la energía gastada.
 
-La temperatura del compresor sube cuando está encendido y baja cuando está apagado. Si llega a 70 °C se activa la alarma y el equipo se apaga. La alarma se desactiva a 60 °C. El servidor también publica la potencia en kW y acumula la energía en kWh.
+Desde la carpeta FROST-CTRL, en una terminal de Linux, prepara el entorno si todavía no lo tienes:
 
-## Arranque
+python3 -m venv carlos_cliente-opcua/.venv
 
-Desde la raíz, con el entorno del proyecto preparado:
+carlos_cliente-opcua/.venv/bin/python -m pip install -r carlos_cliente-opcua/requirements.txt
 
-```powershell
-.\carlos_cliente-opcua\.venv\Scripts\python.exe -X utf8 'Servidor-refrigeración\servidor_refrigeracion.py'
-```
+Arranca primero el ambiental. Después abre otra terminal en FROST-CTRL y pon:
 
-Conéctate a `opc.tcp://localhost:4842/frostctrl/refrigeracion/` y abre el objeto `Compresor`. Sin comunicación con el ambiental el modo automático deja de pedir frío. Usa `--temperatura-inicial 75` si quieres probar la alarma al arrancar.
+carlos_cliente-opcua/.venv/bin/python -u "Servidor-refrigeración/servidor_refrigeracion.py"
 
-## Modelos XML
+Los XML oficiales están en CompanionSpecs y el modelo del compresor está junto al programa. Se cargan al arrancar. Déjalos en esas carpetas. Para parar el servidor, Ctrl+C.
 
-El servidor carga, por orden, DI, IA, Machinery y el NodeSet propio. Los tres modelos oficiales ya están en `CompanionSpecs`. El propio contiene las variables, los métodos y la identificación del compresor. El Python enlaza cada método con la función que lo ejecuta.
+En Prosys Browser pon:
 
-Los archivos oficiales proceden de esta [revisión de OPC Foundation](https://github.com/OPCFoundation/UA-Nodeset/tree/49ad7277f31ff789104d40f455541d340058e18c).
+opc.tcp://localhost:4842/frostctrl/refrigeracion/
+
+Conecta con None y Anonymous. Abre Objects y Compresor. Selecciona las variables que quieras ver y pulsa botón derecho y Monitor Data.
+
+Para manejarlo a mano, llama a StartCompressor o StopCompressor con botón derecho y Call Method. EnableAutomatic lo vuelve a poner en automático y EnableManual deja el control en manual.
+
+Si el compresor llega a 70 grados se apaga y activa OverheatingAlarm. El aviso se quita cuando baja a 60 grados.
