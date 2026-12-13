@@ -21,6 +21,8 @@ async def main():
 
     # 3. Obtener el objeto y las variables que ya existen en el XML
     ambiente = server.get_node(ua.NodeId(1, idx))
+    sensor = server.get_node(ua.NodeId(13, idx))
+
     temperatura = await ambiente.get_child(f"{idx}:TemperatureC")
     humedad = await ambiente.get_child(f"{idx}:HumidityPct")
     alarma = await ambiente.get_child(f"{idx}:HighTemperatureAlarm")
@@ -28,7 +30,12 @@ async def main():
     puerta_recibida = await ambiente.get_child(f"{idx}:ReceivedDoorOpen")
     compresor_recibido = await ambiente.get_child(f"{idx}:ReceivedCompressorOn")
 
-    # 4. Estados que recibe el servidor del cliente central
+    # 4. Configurar el generador de eventos OPC UA
+    evento_alarma = await server.get_event_generator(
+        ua.ObjectIds.BaseEventType, sensor.nodeid
+    )
+
+    # 5. Estados que recibe el servidor del cliente central
     puerta_abierta = False
     compresor_encendido = False
     ultima_actualizacion = None
@@ -43,39 +50,56 @@ async def main():
     # El XML define el metodo; Python le asigna su funcionamiento.
     metodo = await ambiente.get_child(f"{idx}:UpdateProcessState")
     server.link_method(metodo, actualizar_estado)
-    # Habilitar la ejecucion del metodo importado en asyncua.
-    await metodo.write_attribute(ua.AttributeIds.Executable, ua.DataValue(ua.Variant(True)))
-    await metodo.write_attribute(ua.AttributeIds.UserExecutable, ua.DataValue(ua.Variant(True)))
 
-    # 5. Valores iniciales
+    # Habilitar la ejecucion del metodo importado en asyncua.
+    await metodo.write_attribute(
+        ua.AttributeIds.Executable, ua.DataValue(ua.Variant(True))
+    )
+    await metodo.write_attribute(
+        ua.AttributeIds.UserExecutable, ua.DataValue(ua.Variant(True))
+    )
+
+    # 6. Valores iniciales
     temperatura_actual = 4.0
     humedad_actual = 85.0
     alarma_activa = False
 
-    # 6. Arrancar y simular el ambiente cada 2 segundos
+    # 7. Arrancar y simular el ambiente cada 2 segundos
     async with server:
         print("FROST-CTRL - Servidor ambiental iniciado")
         print("Modelo ambiental y DI cargados desde XML")
+        print("Generador de eventos OPC UA configurado")
         print("Esperando estados por UpdateProcessState")
 
         while True:
-            # Los estados dejan de ser validos tras 60 segundos sin recibirlos.
-            valido = (ultima_actualizacion is not None
-                      and time.monotonic() - ultima_actualizacion < 60)
+            # Los estados dejan de ser validos tras 60 segundos.
+            valido = (
+                ultima_actualizacion is not None
+                and time.monotonic() - ultima_actualizacion < 60
+            )
+
             puerta = puerta_abierta
             compresor = compresor_encendido
 
             # La puerta calienta y el compresor enfria.
             if valido:
                 temperatura_actual += 0.05
+
                 if puerta:
                     temperatura_actual += 0.5
+
                 if compresor:
                     temperatura_actual -= 0.35
 
-            temperatura_actual = round(max(2.0, min(8.0, temperatura_actual)), 2)
+            temperatura_actual = round(
+                max(2.0, min(8.0, temperatura_actual)), 2
+            )
+
             humedad_actual += random.uniform(-0.4, 0.4)
             humedad_actual = max(70.0, min(95.0, humedad_actual))
+
+            # Guardar el estado anterior de la alarma.
+            alarma_anterior = alarma_activa
 
             # Alarma con histeresis: activar a 6 y desactivar a 5.5 grados.
             if temperatura_actual >= 6.0:
@@ -83,7 +107,7 @@ async def main():
             elif temperatura_actual <= 5.5:
                 alarma_activa = False
 
-            # Actualizar las seis variables OPC UA
+            # Actualizar las seis variables OPC UA.
             await temperatura.write_value(temperatura_actual)
             await humedad.write_value(round(humedad_actual, 2))
             await alarma.write_value(alarma_activa)
@@ -91,9 +115,32 @@ async def main():
             await puerta_recibida.write_value(puerta)
             await compresor_recibido.write_value(compresor)
 
-            print(f"T: {temperatura_actual:.2f} °C | HR: {humedad_actual:.2f} % | "
-                  f"Puerta: {puerta} | Compresor: {compresor} | "
-                  f"Estado valido: {valido} | Alarma: {alarma_activa}")
+            # 8. Generar un evento cuando cambia el estado de la alarma.
+            if alarma_activa != alarma_anterior:
+
+                if alarma_activa:
+                    evento_alarma.event.Severity = 700
+                    mensaje = (
+                        f"Temperatura alta: {temperatura_actual:.2f} °C"
+                    )
+                else:
+                    evento_alarma.event.Severity = 100
+                    mensaje = (
+                        f"Temperatura normalizada: {temperatura_actual:.2f} °C"
+                    )
+
+                await evento_alarma.trigger(message=mensaje)
+                print("Evento OPC UA:", mensaje)
+
+            print(
+                f"T: {temperatura_actual:.2f} °C | "
+                f"HR: {humedad_actual:.2f} % | "
+                f"Puerta: {puerta} | "
+                f"Compresor: {compresor} | "
+                f"Estado valido: {valido} | "
+                f"Alarma: {alarma_activa}"
+            )
+
             await asyncio.sleep(2)
 
 
