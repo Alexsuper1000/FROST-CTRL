@@ -5,9 +5,14 @@
   </NamespaceUris>
   <Aliases>
     <Alias Alias="Boolean">i=1</Alias>
+    <Alias Alias="Int64">i=8</Alias>
+    <Alias Alias="Double">i=11</Alias>
     <Alias Alias="Organizes">i=35</Alias>
+    <Alias Alias="HasModellingRule">i=37</Alias>
     <Alias Alias="HasTypeDefinition">i=40</Alias>
+    <Alias Alias="HasProperty">i=46</Alias>
     <Alias Alias="HasComponent">i=47</Alias>
+    <Alias Alias="Argument">i=296</Alias>
   </Aliases>
   <UAObject NodeId="ns=1;i=1" BrowseName="1:Acceso" ParentNodeId="i=85">
     <DisplayName>Acceso</DisplayName>
@@ -16,6 +21,13 @@
       <Reference ReferenceType="Organizes" IsForward="false">i=85</Reference>
       <Reference ReferenceType="HasTypeDefinition">i=58</Reference>
       <Reference ReferenceType="HasComponent">ns=1;i=2</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=3</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=4</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=5</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=6</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=7</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=8</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=10</Reference>
     </References>
   </UAObject>
   <UAVariable NodeId="ns=1;i=2" BrowseName="1:DoorOpen" ParentNodeId="ns=1;i=1" DataType="Boolean">
@@ -27,6 +39,133 @@
     </References>
     <Value>
       <uax:Boolean>false</uax:Boolean>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=3" BrowseName="1:ProductQuantity" ParentNodeId="ns=1;i=1" DataType="Int64">
+    <DisplayName>ProductQuantity</DisplayName>
+    <Description>ProductQuantity</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+    </References>
+    <Value>
+      <uax:Int64>0</uax:Int64>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=4" BrowseName="1:DoorOpenTime" ParentNodeId="ns=1;i=1" DataType="Double">
+    <DisplayName>DoorOpenTime</DisplayName>
+    <Description>DoorOpenTime</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+    </References>
+    <Value>
+      <uax:Double>0.0</uax:Double>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=5" BrowseName="1:DoorOpenAlarm" ParentNodeId="ns=1;i=1" DataType="Boolean">
+    <DisplayName>DoorOpenAlarm</DisplayName>
+    <Description>DoorOpenAlarm</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+    </References>
+    <Value>
+      <uax:Boolean>false</uax:Boolean>
+    </Value>
+  </UAVariable>
+  <UAMethod NodeId="ns=1;i=6" BrowseName="1:AbrirPuerta" ParentNodeId="ns=1;i=1">
+    <DisplayName>AbrirPuerta</DisplayName>
+    <Description>AbrirPuerta</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+    </References>
+  </UAMethod>
+  <UAMethod NodeId="ns=1;i=7" BrowseName="1:CerrarPuerta" ParentNodeId="ns=1;i=1">
+    <DisplayName>CerrarPuerta</DisplayName>
+    <Description>CerrarPuerta</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+    </References>
+  </UAMethod>
+  <UAMethod NodeId="ns=1;i=8" BrowseName="1:CargarMercancia" ParentNodeId="ns=1;i=1">
+    <DisplayName>CargarMercancia</DisplayName>
+    <Description>CargarMercancia</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=9</Reference>
+    </References>
+  </UAMethod>
+  <UAVariable NodeId="ns=1;i=9" BrowseName="0:InputArguments" ParentNodeId="ns=1;i=8" ValueRank="0" DataType="Argument">
+    <DisplayName>InputArguments</DisplayName>
+    <Description>InputArguments</Description>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=8</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+      <Reference ReferenceType="HasModellingRule">i=78</Reference>
+    </References>
+    <Value>
+      <uax:ListOfExtensionObject>
+        <uax:ExtensionObject>
+          <uax:TypeId>
+            <uax:Identifier>i=296</uax:Identifier>
+          </uax:TypeId>
+          <uax:Body>
+            <uax:Argument>
+              <uax:Name />
+              <uax:DataType>
+                <uax:Identifier>i=8</uax:Identifier>
+              </uax:DataType>
+              <uax:ValueRank>-1</uax:ValueRank>
+              <uax:ArrayDimensions />
+              <uax:Description>
+                <uax:Locale />
+                <uax:Text />
+              </uax:Description>
+            </uax:Argument>
+          </uax:Body>
+        </uax:ExtensionObject>
+      </uax:ListOfExtensionObject>
+    </Value>
+  </UAVariable>
+  <UAMethod NodeId="ns=1;i=10" BrowseName="1:DescargarMercancia" ParentNodeId="ns=1;i=1">
+    <DisplayName>DescargarMercancia</DisplayName>
+    <Description>DescargarMercancia</Description>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=11</Reference>
+    </References>
+  </UAMethod>
+  <UAVariable NodeId="ns=1;i=11" BrowseName="0:InputArguments" ParentNodeId="ns=1;i=10" ValueRank="0" DataType="Argument">
+    <DisplayName>InputArguments</DisplayName>
+    <Description>InputArguments</Description>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=10</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+      <Reference ReferenceType="HasModellingRule">i=78</Reference>
+    </References>
+    <Value>
+      <uax:ListOfExtensionObject>
+        <uax:ExtensionObject>
+          <uax:TypeId>
+            <uax:Identifier>i=296</uax:Identifier>
+          </uax:TypeId>
+          <uax:Body>
+            <uax:Argument>
+              <uax:Name />
+              <uax:DataType>
+                <uax:Identifier>i=8</uax:Identifier>
+              </uax:DataType>
+              <uax:ValueRank>-1</uax:ValueRank>
+              <uax:ArrayDimensions />
+              <uax:Description>
+                <uax:Locale />
+                <uax:Text />
+              </uax:Description>
+            </uax:Argument>
+          </uax:Body>
+        </uax:ExtensionObject>
+      </uax:ListOfExtensionObject>
     </Value>
   </UAVariable>
 </UANodeSet>
