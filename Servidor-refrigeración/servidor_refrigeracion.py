@@ -31,10 +31,12 @@ async def main(temperatura):
     await servidor.init()
     servidor.set_endpoint(ENDPOINT)
     servidor.set_server_name("FROST-CTRL - Refrigeración")
+    await servidor.set_application_uri("urn:frost-ctrl:aplicacion:refrigeracion")
     servidor.set_security_policy([ua.SecurityPolicyType.NoSecurity])
     indice = await servidor.register_namespace(URI)
     await cargar_modelos(servidor)
     compresor = await servidor.nodes.objects.get_child(f"{indice}:Compresor")
+    evento = await servidor.get_event_generator(ua.ObjectIds.BaseEventType, compresor)
 
     ambiente = 0.0
     sin_ambiente = True
@@ -115,6 +117,7 @@ async def main(temperatura):
                 temperatura += cambio if encendido else -cambio
                 temperatura = max(25.0, min(75.0, temperatura))
 
+                alarma_anterior = alarma
                 if temperatura >= ALARMA_C:
                     alarma, pedido_manual = True, False
                 elif temperatura <= REARME_C:
@@ -135,6 +138,10 @@ async def main(temperatura):
                            alarma, ENCENDIDO_C, APAGADO_C, ALARMA_C, REARME_C)
                 for nodo, valor in zip(nodos, valores):
                     await nodo.write_value(valor)
+                if alarma != alarma_anterior:
+                    evento.event.Severity = 700 if alarma else 100
+                    estado = "Sobrecalentamiento del compresor" if alarma else "Temperatura del compresor normalizada"
+                    await evento.trigger(message=f"{estado}: {temperatura:.1f} °C")
                 print(f"Compresor: {encendido} | {temperatura:.1f} °C | {potencia:.2f} kW | alarma: {alarma}")
                 await asyncio.sleep(PERIODO)
         finally:
