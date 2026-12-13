@@ -4,3 +4,5 @@ __pycache__/
 .env
 .pruebas-sprint2/
 evidencias/
+
+historial.db*

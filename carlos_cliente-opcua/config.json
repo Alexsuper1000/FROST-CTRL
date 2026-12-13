@@ -10,6 +10,7 @@
       "endpoint": "opc.tcp://localhost:4841/frostctrl/ambiental/",
       "namespace_uri": "urn:frost-ctrl:servidor-ambiental",
       "objeto": "Ambiente",
+      "origen_eventos": 13,
       "variables": {
         "TemperatureC": {
           "tipo": "Double",
@@ -48,6 +49,7 @@
       "endpoint": "opc.tcp://localhost:4842/frostctrl/refrigeracion/",
       "namespace_uri": "urn:frost-ctrl:servidor-refrigeracion",
       "objeto": "Compresor",
+      "origen_eventos": 1,
       "variables": {
         "CompressorOn": {
           "tipo": "Boolean"
@@ -118,6 +120,7 @@
       "endpoint": "opc.tcp://localhost:4843/frostctrl/acceso/",
       "namespace_uri": "urn:frost-ctrl:servidor-acceso",
       "objeto": "Acceso",
+      "origen_eventos": 1,
       "variables": {
         "DoorOpen": {
           "tipo": "Boolean"

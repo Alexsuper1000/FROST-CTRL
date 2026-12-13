@@ -7,6 +7,8 @@ from time import monotonic
 
 from asyncua import Client, ua
 
+from servidor_middleware import ENDPOINT, URI, servir
+
 
 CONFIG = Path(__file__).with_name("config.json")
 ERRORES = (OSError, ua.UaError, ValueError)
@@ -33,14 +35,18 @@ async def buscar_objeto(cliente, config):
 
 
 class Suscripcion:
-    def __init__(self, guardar, nombres):
+    def __init__(self, guardar, nombres, enviar_evento):
         self.guardar = guardar
         self.nombres = nombres
+        self.enviar_evento = enviar_evento
         self.fallo = False
 
     def datachange_notification(self, nodo, valor, datos):
         nombre = self.nombres[nodo.nodeid]
         self.guardar(nombre, datos.monitored_item.Value, "suscripción")
+
+    def event_notification(self, evento):
+        self.enviar_evento(evento)
 
     def status_change_notification(self, aviso):
         self.fallo = not aviso.Status.is_good()
@@ -52,6 +58,7 @@ class ClienteCentral:
         self.servidores = {s["id"]: s for s in config["servidores"] if s["activo"]}
         self.datos = {id_: {} for id_ in self.servidores}
         self.sesiones = {}
+        self.eventos = asyncio.Queue()
         self.entregar = entregar
 
     def guardar(self, id_, nombre, dato, origen):
@@ -122,7 +129,10 @@ class ClienteCentral:
             def guardar(nombre, dato, origen):
                 self.guardar(id_, nombre, dato, origen)
 
-            gestor = Suscripcion(guardar, nodos)
+            def enviar_evento(evento):
+                self.eventos.put_nowait((id_, evento))
+
+            gestor = Suscripcion(guardar, nodos, enviar_evento)
             # La suscripción también responde si los valores siguen iguales.
             parametros = ua.CreateSubscriptionParameters(
                 RequestedPublishingInterval=500, RequestedLifetimeCount=80,
@@ -131,6 +141,9 @@ class ClienteCentral:
             async with await cliente.create_subscription(parametros, gestor) as suscripcion:
                 for nodo in nodos:
                     await suscripcion.subscribe_data_change(cliente.get_node(nodo))
+                if "origen_eventos" in servidor:
+                    origen = cliente.get_node(ua.NodeId(servidor["origen_eventos"], indice))
+                    await suscripcion.subscribe_events(origen)
                 self.sesiones[id_] = {"objeto": objeto, "indice": indice, "gestor": gestor,
                                       "suscripcion": suscripcion, "inicio": monotonic()}
                 print(f"[{servidor['nombre']}] Conectado ({len(nodos)} variables)", flush=True)
@@ -174,17 +187,18 @@ class ClienteCentral:
                         await self.llamar("ambiental", "UpdateProcessState", puerta, compresor)
                         if estados != anterior:
                             print(f"[COORDINACIÓN] puerta={puerta}, compresor={compresor}", flush=True)
+                        anterior = estados
                     except ERRORES as error:
                         print(f"[COORDINACIÓN] {error}", flush=True)
-                    anterior = estados
             await asyncio.sleep(1)
 
 
-async def ejecutar(central):
-    await asyncio.gather(
-        central.coordinar(),
-        *(central.monitorizar(id_, servidor) for id_, servidor in central.servidores.items()),
-    )
+async def ejecutar(central, historial):
+    async with asyncio.TaskGroup() as tareas:
+        tareas.create_task(servir(central, historial, ORDENES))
+        tareas.create_task(central.coordinar())
+        for id_, servidor in central.servidores.items():
+            tareas.create_task(central.monitorizar(id_, servidor))
 
 
 async def enviar_orden(config, orden):
@@ -202,8 +216,9 @@ async def enviar_orden(config, orden):
     elif argumentos:
         raise ValueError("Esta orden no lleva argumentos")
 
-    async with Client(servidor["endpoint"], timeout=4) as cliente:
-        indice, objeto = await buscar_objeto(cliente, servidor)
+    async with Client(ENDPOINT, timeout=4) as cliente:
+        indice = await cliente.get_namespace_index(URI)
+        objeto = await cliente.nodes.objects.get_child([f"{indice}:FrostCtrl", f"{indice}:{servidor['objeto']}"])
         await objeto.call_method(f"{indice}:{metodo}", *valores)
     print(f"Orden aceptada: {accion}")
 
@@ -213,8 +228,9 @@ def mostrar_lectura(servidor, nombre, valor, unidad, origen):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Cliente central OPC UA")
+    parser = argparse.ArgumentParser(description="Middleware OPC UA")
     parser.add_argument("--config", type=Path, default=CONFIG)
+    parser.add_argument("--historial", type=Path, default=CONFIG.with_name("historial.db"))
     parser.add_argument("--orden", nargs="+", metavar="ORDEN",
                         help="abrir, cerrar, cargar N, descargar N, encender, apagar, automatico o manual")
     args = parser.parse_args()
@@ -226,7 +242,7 @@ if __name__ == "__main__":
             central = ClienteCentral(config, mostrar_lectura)
             if not central.servidores:
                 raise ValueError("Activa al menos un servidor")
-            asyncio.run(ejecutar(central))
+            asyncio.run(ejecutar(central, args.historial))
     except KeyboardInterrupt:
         print("Cliente detenido.")
     except (OSError, ua.UaError, KeyError, ValueError) as error:
