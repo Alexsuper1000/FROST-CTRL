@@ -11,6 +11,7 @@ async def main():
     await server.init()
     server.set_endpoint("opc.tcp://localhost:4841/frostctrl/ambiental/")
     server.set_server_name("FROST-CTRL - Servidor Ambiental")
+    await server.set_application_uri("urn:frost-ctrl:aplicacion:ambiental")
 
     # 2. Registrar el namespace e importar los modelos XML
     uri = "urn:frost-ctrl:servidor-ambiental"

@@ -23,11 +23,11 @@
     <Alias Alias="Argument">i=296</Alias>
     <Alias Alias="EUInformation">i=887</Alias>
   </Aliases>
-  <UAObject NodeId="ns=1;i=1" BrowseName="1:Ambiente" ParentNodeId="i=84">
+  <UAObject NodeId="ns=1;i=1" BrowseName="1:Ambiente" ParentNodeId="i=85">
     <DisplayName>Ambiente de la cámara frigorífica</DisplayName>
     <Description>Variables ambientales de la cámara frigorífica.</Description>
     <References>
-      <Reference ReferenceType="Organizes" IsForward="false">i=84</Reference>
+      <Reference ReferenceType="Organizes" IsForward="false">i=85</Reference>
       <Reference ReferenceType="HasTypeDefinition">i=58</Reference>
       <Reference ReferenceType="HasComponent">ns=1;i=2</Reference>
       <Reference ReferenceType="HasComponent">ns=1;i=3</Reference>
