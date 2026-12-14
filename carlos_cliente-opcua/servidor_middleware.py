@@ -1,9 +1,14 @@
 import asyncio
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+import sys
 from time import monotonic
 
 from asyncua import Server, ua
 from asyncua.server.history_sql import HistorySQLite
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from modelos_senales import SENALES, cargar_senales, copiar_senal, metadatos
 
 
 ENDPOINT = "opc.tcp://localhost:4844/frostctrl/middleware/"
@@ -17,6 +22,21 @@ HISTORICOS = {
     ("refrigeracion", "TemperatureC"): 103,
     ("acceso", "DoorOpen"): 104,
 }
+
+
+class HistorialSQLite(HistorySQLite):
+    def __init__(self, ruta, fuentes_eventos):
+        super().__init__(str(ruta))
+        self.fuentes_eventos = {objeto.nodeid for objeto in fuentes_eventos}
+
+    def _get_table_name(self, node_id):
+        # Los eventos conservan su origen real y se consultan juntos desde Server.
+        if node_id in self.fuentes_eventos:
+            node_id = ua.NodeId(ua.ObjectIds.Server)
+        if isinstance(node_id.Identifier, str):
+            # SQLite en asyncua no admite las comillas del identificador textual.
+            return f"{node_id.NamespaceIndex}_s_{node_id.Identifier.encode().hex()}"
+        return super()._get_table_name(node_id)
 
 
 def reenviar_metodo(central, id_, nombre):
@@ -92,6 +112,7 @@ async def servir(central, historial, ordenes):
     servidor.set_server_name("FROST-CTRL - Middleware")
     await servidor.set_application_uri("urn:frost-ctrl:aplicacion:middleware")
     indice = await servidor.register_namespace(URI)
+    await cargar_senales(servidor)
 
     camara = await servidor.nodes.objects.add_object(ua.NodeId("FrostCtrl", indice), f"{indice}:FrostCtrl")
     alerta = await camara.add_variable(ua.NodeId(100, indice), f"{indice}:AlertaGlobal", False)
@@ -106,12 +127,14 @@ async def servir(central, historial, ordenes):
             clave = (id_, nombre)
             identificador = HISTORICOS.get(clave, f"{id_}.{nombre}")
             tipo = getattr(ua.VariantType, datos["tipo"])
-            nodo = await objeto.add_variable(
-                ua.NodeId(identificador, indice), f"{indice}:{nombre}", VALORES_INICIALES[tipo.name], tipo
-            )
+            nodeid = ua.NodeId(identificador, indice)
+            inicial = VALORES_INICIALES[tipo.name]
+            if nombre in SENALES:
+                nodo = await copiar_senal(servidor, objeto, nodeid, nombre, inicial, metadatos(id_, nombre))
+            else:
+                nodo = await objeto.add_variable(nodeid, f"{indice}:{nombre}", inicial, tipo)
             nodos[clave] = nodo, tipo
-            if clave in HISTORICOS:
-                historizados.append(nodo)
+            historizados.append(nodo)
 
     for orden, (id_, nombre) in ordenes.items():
         if id_ in objetos:
@@ -121,11 +144,12 @@ async def servir(central, historial, ordenes):
     for nodo in historizados:
         await nodo.write_value(ua.DataValue(StatusCode=ua.StatusCode(ua.StatusCodes.BadNoCommunication)))
     generador = await servidor.get_event_generator(ua.ObjectIds.BaseEventType)
-    almacenamiento = HistorySQLite(str(historial))
+    almacenamiento = HistorialSQLite(historial, objetos.values())
     await almacenamiento.init()
     servidor.iserver.history_manager.set_storage(almacenamiento)
     async with servidor:
         await servidor.historize_node_data_change(historizados)
+        await servidor.historize_node_event(servidor.nodes.server, period=None)
         print(f"Middleware: {ENDPOINT}", flush=True)
         async with asyncio.TaskGroup() as tareas:
             tareas.create_task(publicar_datos(central, nodos, conexiones, alerta, reloj))

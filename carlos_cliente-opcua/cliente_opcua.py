@@ -3,10 +3,14 @@ import asyncio
 import json
 from datetime import datetime
 from pathlib import Path
+import sys
 from time import monotonic
 
 from asyncua import Client, ua
 
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from modelos_senales import PADIM, nodo_senal
 from servidor_middleware import ENDPOINT, URI, servir
 
 
@@ -111,11 +115,12 @@ class ClienteCentral:
     async def escuchar(self, id_, servidor):
         async with Client(servidor["endpoint"], timeout=4) as cliente:
             indice, objeto = await buscar_objeto(cliente, servidor)
+            padim = await cliente.get_namespace_index(PADIM)
             self.datos[id_].clear()
             nodos = {}
             for nombre, info in servidor["variables"].items():
                 try:
-                    nodo = await objeto.get_child(f"{indice}:{nombre}")
+                    nodo = await nodo_senal(objeto, indice, padim, nombre)
                 except (ua.uaerrors.BadNoMatch, ua.uaerrors.BadNodeIdUnknown):
                     if info.get("opcional"):
                         continue

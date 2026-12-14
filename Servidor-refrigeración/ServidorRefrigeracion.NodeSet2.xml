@@ -4,12 +4,16 @@
     <Uri>urn:frost-ctrl:servidor-refrigeracion</Uri>
     <Uri>http://opcfoundation.org/UA/DI/</Uri>
     <Uri>http://opcfoundation.org/UA/Machinery/</Uri>
+    <Uri>http://opcfoundation.org/UA/PADIM/</Uri>
+    <Uri>http://opcfoundation.org/UA/Machinery/ProcessValues/</Uri>
   </NamespaceUris>
   <Models>
     <Model ModelUri="urn:frost-ctrl:servidor-refrigeracion" Version="2.0.0" PublicationDate="2026-12-07T00:00:00Z">
       <RequiredModel ModelUri="http://opcfoundation.org/UA/" Version="1.05.02" PublicationDate="2022-10-01T00:00:00Z" />
       <RequiredModel ModelUri="http://opcfoundation.org/UA/DI/" Version="1.04.0" PublicationDate="2022-11-03T00:00:00Z" />
       <RequiredModel ModelUri="http://opcfoundation.org/UA/Machinery/" Version="1.03.0" PublicationDate="2023-08-01T00:00:00Z" />
+      <RequiredModel ModelUri="http://opcfoundation.org/UA/PADIM/" Version="1.0.2" PublicationDate="2021-07-21T00:00:00Z" />
+      <RequiredModel ModelUri="http://opcfoundation.org/UA/Machinery/ProcessValues/" Version="1.00.0" PublicationDate="2023-05-01T00:00:00Z" />
     </Model>
   </Models>
   <Aliases>
@@ -30,13 +34,13 @@
     <References>
       <Reference ReferenceType="Organizes" IsForward="false">i=85</Reference>
       <Reference ReferenceType="HasTypeDefinition">i=58</Reference>
-      <Reference ReferenceType="HasComponent">ns=1;i=2</Reference>
-      <Reference ReferenceType="HasComponent">ns=1;i=3</Reference>
-      <Reference ReferenceType="HasComponent">ns=1;i=4</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=1020</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=1030</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=1040</Reference>
       <Reference ReferenceType="HasComponent">ns=1;i=7</Reference>
-      <Reference ReferenceType="HasComponent">ns=1;i=8</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=1080</Reference>
       <Reference ReferenceType="HasComponent">ns=1;i=9</Reference>
-      <Reference ReferenceType="HasComponent">ns=1;i=10</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=1100</Reference>
       <Reference ReferenceType="HasComponent">ns=1;i=11</Reference>
       <Reference ReferenceType="HasComponent">ns=1;i=12</Reference>
       <Reference ReferenceType="HasComponent">ns=1;i=13</Reference>
@@ -49,42 +53,149 @@
       <Reference ReferenceType="HasAddIn">ns=1;i=100</Reference>
     </References>
   </UAObject>
-  <UAVariable NodeId="ns=1;i=2" BrowseName="1:CompressorOn" ParentNodeId="ns=1;i=1" DataType="Boolean">
+  <UAObject NodeId="ns=1;i=1020" BrowseName="1:CompressorOn" ParentNodeId="ns=1;i=1">
+    <DisplayName>Estado del compresor</DisplayName>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">ns=4;i=1037</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=1021</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=2</Reference>
+    </References>
+  </UAObject>
+  <UAVariable NodeId="ns=1;i=2" BrowseName="4:TwoStateDiscreteSignal" ParentNodeId="ns=1;i=1020" ValueRank="-1" DataType="Boolean" AccessLevel="1" UserAccessLevel="1">
     <DisplayName>Estado del compresor</DisplayName>
     <Description>Indica si el compresor esta encendido o apagado.</Description>
     <References>
-      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
-      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1020</Reference>
+      <Reference ReferenceType="HasTypeDefinition">ns=4;i=1141</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=1022</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=1023</Reference>
     </References>
     <Value>
       <uax:Boolean>false</uax:Boolean>
     </Value>
   </UAVariable>
-  <UAVariable NodeId="ns=1;i=3" BrowseName="1:TemperatureC" ParentNodeId="ns=1;i=1" DataType="Double">
+  <UAVariable NodeId="ns=1;i=1021" BrowseName="4:SignalTag" ParentNodeId="ns=1;i=1020" DataType="i=12" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>SignalTag</DisplayName>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1020</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+    </References>
+    <Value>
+      <uax:String>refrigeracion.CompressorOn</uax:String>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=1022" BrowseName="0:TrueState" ParentNodeId="ns=1;i=2" DataType="i=21" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>TrueState</DisplayName>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=2</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+    </References>
+    <Value>
+      <uax:LocalizedText><uax:Text>En marcha</uax:Text></uax:LocalizedText>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=1023" BrowseName="0:FalseState" ParentNodeId="ns=1;i=2" DataType="i=21" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>FalseState</DisplayName>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=2</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+    </References>
+    <Value>
+      <uax:LocalizedText><uax:Text>Parado</uax:Text></uax:LocalizedText>
+    </Value>
+  </UAVariable>
+  <UAObject NodeId="ns=1;i=1030" BrowseName="1:TemperatureC" ParentNodeId="ns=1;i=1">
+    <DisplayName>Temperatura del compresor</DisplayName>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">ns=5;i=1003</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=1031</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=3</Reference>
+    </References>
+  </UAObject>
+  <UAVariable NodeId="ns=1;i=3" BrowseName="4:AnalogSignal" ParentNodeId="ns=1;i=1030" ValueRank="-1" DataType="Double" AccessLevel="1" UserAccessLevel="1">
     <DisplayName>Temperatura del compresor</DisplayName>
     <Description>Temperatura del compresor en grados Celsius.</Description>
     <References>
-      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
-      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1030</Reference>
+      <Reference ReferenceType="HasTypeDefinition">ns=4;i=1111</Reference>
       <Reference ReferenceType="HasProperty">ns=1;i=5</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=1032</Reference>
     </References>
     <Value>
       <uax:Double>25.0</uax:Double>
     </Value>
   </UAVariable>
-  <UAVariable NodeId="ns=1;i=4" BrowseName="1:PowerConsumptionKW" ParentNodeId="ns=1;i=1" DataType="Double">
+  <UAVariable NodeId="ns=1;i=1031" BrowseName="4:SignalTag" ParentNodeId="ns=1;i=1030" DataType="i=12" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>SignalTag</DisplayName>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1030</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+    </References>
+    <Value>
+      <uax:String>refrigeracion.TemperatureC</uax:String>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=1032" BrowseName="0:EURange" ParentNodeId="ns=1;i=3" DataType="i=884" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>EURange</DisplayName>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=3</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+    </References>
+    <Value>
+      <uax:ExtensionObject>
+        <uax:TypeId><uax:Identifier>i=885</uax:Identifier></uax:TypeId>
+        <uax:Body><uax:Range><uax:Low>0</uax:Low><uax:High>100</uax:High></uax:Range></uax:Body>
+      </uax:ExtensionObject>
+    </Value>
+  </UAVariable>
+  <UAObject NodeId="ns=1;i=1040" BrowseName="1:PowerConsumptionKW" ParentNodeId="ns=1;i=1">
+    <DisplayName>Consumo electrico</DisplayName>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">ns=5;i=1003</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=1041</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=4</Reference>
+    </References>
+  </UAObject>
+  <UAVariable NodeId="ns=1;i=4" BrowseName="4:AnalogSignal" ParentNodeId="ns=1;i=1040" ValueRank="-1" DataType="Double" AccessLevel="1" UserAccessLevel="1">
     <DisplayName>Consumo electrico</DisplayName>
     <Description>Potencia electrica instantanea del compresor en kW.</Description>
     <References>
-      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
-      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1040</Reference>
+      <Reference ReferenceType="HasTypeDefinition">ns=4;i=1111</Reference>
       <Reference ReferenceType="HasProperty">ns=1;i=6</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=1042</Reference>
     </References>
     <Value>
       <uax:Double>0.0</uax:Double>
     </Value>
   </UAVariable>
-  <UAVariable NodeId="ns=1;i=5" BrowseName="EngineeringUnits" ParentNodeId="ns=1;i=3" DataType="EUInformation">
+  <UAVariable NodeId="ns=1;i=1041" BrowseName="4:SignalTag" ParentNodeId="ns=1;i=1040" DataType="i=12" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>SignalTag</DisplayName>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1040</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+    </References>
+    <Value>
+      <uax:String>refrigeracion.PowerConsumptionKW</uax:String>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=1042" BrowseName="0:EURange" ParentNodeId="ns=1;i=4" DataType="i=884" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>EURange</DisplayName>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=4</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+    </References>
+    <Value>
+      <uax:ExtensionObject>
+        <uax:TypeId><uax:Identifier>i=885</uax:Identifier></uax:TypeId>
+        <uax:Body><uax:Range><uax:Low>0</uax:Low><uax:High>3</uax:High></uax:Range></uax:Body>
+      </uax:ExtensionObject>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=5" BrowseName="0:EngineeringUnits" ParentNodeId="ns=1;i=3" DataType="EUInformation">
     <DisplayName>EngineeringUnits</DisplayName>
     <Description>EngineeringUnits</Description>
     <References>
@@ -113,7 +224,7 @@
       </uax:ExtensionObject>
     </Value>
   </UAVariable>
-  <UAVariable NodeId="ns=1;i=6" BrowseName="EngineeringUnits" ParentNodeId="ns=1;i=4" DataType="EUInformation">
+  <UAVariable NodeId="ns=1;i=6" BrowseName="0:EngineeringUnits" ParentNodeId="ns=1;i=4" DataType="EUInformation">
     <DisplayName>EngineeringUnits</DisplayName>
     <Description>EngineeringUnits</Description>
     <References>
@@ -153,16 +264,49 @@
       <uax:Boolean>true</uax:Boolean>
     </Value>
   </UAVariable>
-  <UAVariable NodeId="ns=1;i=8" BrowseName="1:AmbientTemperatureC" ParentNodeId="ns=1;i=1" DataType="Double" AccessLevel="1" UserAccessLevel="1">
+  <UAObject NodeId="ns=1;i=1080" BrowseName="1:AmbientTemperatureC" ParentNodeId="ns=1;i=1">
+    <DisplayName>Temperatura ambiental</DisplayName>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">ns=5;i=1003</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=1081</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=8</Reference>
+    </References>
+  </UAObject>
+  <UAVariable NodeId="ns=1;i=8" BrowseName="4:AnalogSignal" ParentNodeId="ns=1;i=1080" ValueRank="-1" DataType="Double" AccessLevel="1" UserAccessLevel="1">
     <DisplayName>Temperatura ambiental</DisplayName>
     <Description>Última temperatura ambiental recibida; válida sólo sin CommunicationError.</Description>
     <References>
-      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
-      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1080</Reference>
+      <Reference ReferenceType="HasTypeDefinition">ns=4;i=1111</Reference>
       <Reference ReferenceType="HasProperty">ns=1;i=16</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=1082</Reference>
     </References>
     <Value>
       <uax:Double>0.0</uax:Double>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=1081" BrowseName="4:SignalTag" ParentNodeId="ns=1;i=1080" DataType="i=12" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>SignalTag</DisplayName>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1080</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+    </References>
+    <Value>
+      <uax:String>refrigeracion.AmbientTemperatureC</uax:String>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=1082" BrowseName="0:EURange" ParentNodeId="ns=1;i=8" DataType="i=884" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>EURange</DisplayName>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=8</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+    </References>
+    <Value>
+      <uax:ExtensionObject>
+        <uax:TypeId><uax:Identifier>i=885</uax:Identifier></uax:TypeId>
+        <uax:Body><uax:Range><uax:Low>-30</uax:Low><uax:High>40</uax:High></uax:Range></uax:Body>
+      </uax:ExtensionObject>
     </Value>
   </UAVariable>
   <UAVariable NodeId="ns=1;i=9" BrowseName="1:CommunicationError" ParentNodeId="ns=1;i=1" DataType="Boolean" AccessLevel="1" UserAccessLevel="1">
@@ -176,16 +320,49 @@
       <uax:Boolean>true</uax:Boolean>
     </Value>
   </UAVariable>
-  <UAVariable NodeId="ns=1;i=10" BrowseName="1:EnergyConsumptionKWh" ParentNodeId="ns=1;i=1" DataType="Double" AccessLevel="1" UserAccessLevel="1">
+  <UAObject NodeId="ns=1;i=1100" BrowseName="1:EnergyConsumptionKWh" ParentNodeId="ns=1;i=1">
+    <DisplayName>Energia acumulada</DisplayName>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">ns=5;i=1003</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=1101</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=10</Reference>
+    </References>
+  </UAObject>
+  <UAVariable NodeId="ns=1;i=10" BrowseName="4:AnalogSignal" ParentNodeId="ns=1;i=1100" ValueRank="-1" DataType="Double" AccessLevel="1" UserAccessLevel="1">
     <DisplayName>Energia acumulada</DisplayName>
     <Description>Energía acumulada desde el arranque en kWh.</Description>
     <References>
-      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
-      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1100</Reference>
+      <Reference ReferenceType="HasTypeDefinition">ns=4;i=1111</Reference>
       <Reference ReferenceType="HasProperty">ns=1;i=17</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=1102</Reference>
     </References>
     <Value>
       <uax:Double>0.0</uax:Double>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=1101" BrowseName="4:SignalTag" ParentNodeId="ns=1;i=1100" DataType="i=12" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>SignalTag</DisplayName>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1100</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+    </References>
+    <Value>
+      <uax:String>refrigeracion.EnergyConsumptionKWh</uax:String>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=1102" BrowseName="0:EURange" ParentNodeId="ns=1;i=10" DataType="i=884" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>EURange</DisplayName>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=10</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+    </References>
+    <Value>
+      <uax:ExtensionObject>
+        <uax:TypeId><uax:Identifier>i=885</uax:Identifier></uax:TypeId>
+        <uax:Body><uax:Range><uax:Low>0</uax:Low><uax:High>10000</uax:High></uax:Range></uax:Body>
+      </uax:ExtensionObject>
     </Value>
   </UAVariable>
   <UAVariable NodeId="ns=1;i=11" BrowseName="1:OverheatingAlarm" ParentNodeId="ns=1;i=1" DataType="Boolean" AccessLevel="1" UserAccessLevel="1">
@@ -247,7 +424,7 @@
       <uax:Double>60.0</uax:Double>
     </Value>
   </UAVariable>
-  <UAVariable NodeId="ns=1;i=16" BrowseName="EngineeringUnits" ParentNodeId="ns=1;i=8" DataType="EUInformation" AccessLevel="1" UserAccessLevel="1">
+  <UAVariable NodeId="ns=1;i=16" BrowseName="0:EngineeringUnits" ParentNodeId="ns=1;i=8" DataType="EUInformation" AccessLevel="1" UserAccessLevel="1">
     <DisplayName>EngineeringUnits</DisplayName>
     <References>
       <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=8</Reference>
@@ -275,7 +452,7 @@
       </uax:ExtensionObject>
     </Value>
   </UAVariable>
-  <UAVariable NodeId="ns=1;i=17" BrowseName="EngineeringUnits" ParentNodeId="ns=1;i=10" DataType="EUInformation" AccessLevel="1" UserAccessLevel="1">
+  <UAVariable NodeId="ns=1;i=17" BrowseName="0:EngineeringUnits" ParentNodeId="ns=1;i=10" DataType="EUInformation" AccessLevel="1" UserAccessLevel="1">
     <DisplayName>EngineeringUnits</DisplayName>
     <References>
       <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=10</Reference>

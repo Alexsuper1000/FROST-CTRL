@@ -2,7 +2,13 @@
 <UANodeSet xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:uax="http://opcfoundation.org/UA/2008/02/Types.xsd" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://opcfoundation.org/UA/2011/03/UANodeSet.xsd">
   <NamespaceUris>
     <Uri>urn:frost-ctrl:servidor-acceso</Uri>
+    <Uri>http://opcfoundation.org/UA/PADIM/</Uri>
   </NamespaceUris>
+  <Models>
+    <Model ModelUri="urn:frost-ctrl:servidor-acceso" Version="1.1.0" PublicationDate="2026-12-14T00:00:00Z">
+      <RequiredModel ModelUri="http://opcfoundation.org/UA/PADIM/" Version="1.0.2" PublicationDate="2021-07-21T00:00:00Z" />
+    </Model>
+  </Models>
   <Aliases>
     <Alias Alias="Boolean">i=1</Alias>
     <Alias Alias="Int64">i=8</Alias>
@@ -20,7 +26,7 @@
     <References>
       <Reference ReferenceType="Organizes" IsForward="false">i=85</Reference>
       <Reference ReferenceType="HasTypeDefinition">i=58</Reference>
-      <Reference ReferenceType="HasComponent">ns=1;i=2</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=1020</Reference>
       <Reference ReferenceType="HasComponent">ns=1;i=3</Reference>
       <Reference ReferenceType="HasComponent">ns=1;i=4</Reference>
       <Reference ReferenceType="HasComponent">ns=1;i=5</Reference>
@@ -30,15 +36,56 @@
       <Reference ReferenceType="HasComponent">ns=1;i=10</Reference>
     </References>
   </UAObject>
-  <UAVariable NodeId="ns=1;i=2" BrowseName="1:DoorOpen" ParentNodeId="ns=1;i=1" DataType="Boolean">
+  <UAObject NodeId="ns=1;i=1020" BrowseName="1:DoorOpen" ParentNodeId="ns=1;i=1">
+    <DisplayName>DoorOpen</DisplayName>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
+      <Reference ReferenceType="HasTypeDefinition">ns=2;i=1037</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=1021</Reference>
+      <Reference ReferenceType="HasComponent">ns=1;i=2</Reference>
+    </References>
+  </UAObject>
+  <UAVariable NodeId="ns=1;i=2" BrowseName="2:TwoStateDiscreteSignal" ParentNodeId="ns=1;i=1020" ValueRank="-1" DataType="Boolean" AccessLevel="1" UserAccessLevel="1">
     <DisplayName>DoorOpen</DisplayName>
     <Description>DoorOpen</Description>
     <References>
-      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1</Reference>
-      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1020</Reference>
+      <Reference ReferenceType="HasTypeDefinition">ns=2;i=1141</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=1022</Reference>
+      <Reference ReferenceType="HasProperty">ns=1;i=1023</Reference>
     </References>
     <Value>
       <uax:Boolean>false</uax:Boolean>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=1021" BrowseName="2:SignalTag" ParentNodeId="ns=1;i=1020" DataType="i=12" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>SignalTag</DisplayName>
+    <References>
+      <Reference ReferenceType="HasComponent" IsForward="false">ns=1;i=1020</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=63</Reference>
+    </References>
+    <Value>
+      <uax:String>acceso.DoorOpen</uax:String>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=1022" BrowseName="0:TrueState" ParentNodeId="ns=1;i=2" DataType="i=21" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>TrueState</DisplayName>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=2</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+    </References>
+    <Value>
+      <uax:LocalizedText><uax:Text>Abierta</uax:Text></uax:LocalizedText>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=1023" BrowseName="0:FalseState" ParentNodeId="ns=1;i=2" DataType="i=21" AccessLevel="1" UserAccessLevel="1">
+    <DisplayName>FalseState</DisplayName>
+    <References>
+      <Reference ReferenceType="HasProperty" IsForward="false">ns=1;i=2</Reference>
+      <Reference ReferenceType="HasTypeDefinition">i=68</Reference>
+    </References>
+    <Value>
+      <uax:LocalizedText><uax:Text>Cerrada</uax:Text></uax:LocalizedText>
     </Value>
   </UAVariable>
   <UAVariable NodeId="ns=1;i=3" BrowseName="1:ProductQuantity" ParentNodeId="ns=1;i=1" DataType="Int64">

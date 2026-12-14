@@ -3,10 +3,14 @@ import asyncio
 import math
 import random
 from pathlib import Path
+import sys
 from time import monotonic
 
 from asyncua import Client, Server, ua, uamethod
 
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from modelos_senales import PADIM, cargar_senales, nodo_senal
 
 CARPETA = Path(__file__).resolve().parent
 ENDPOINT = "opc.tcp://localhost:4842/frostctrl/refrigeracion/"
@@ -23,6 +27,7 @@ async def cargar_modelos(servidor):
     # Primero van los modelos oficiales. El modelo del compresor los usa.
     for archivo in MODELOS:
         await servidor.import_xml(str(CARPETA / "CompanionSpecs" / archivo), strict_mode=True)
+    await cargar_senales(servidor)
     await servidor.import_xml(str(CARPETA / "ServidorRefrigeracion.NodeSet2.xml"), strict_mode=True)
 
 
@@ -35,6 +40,7 @@ async def main(temperatura):
     servidor.set_security_policy([ua.SecurityPolicyType.NoSecurity])
     indice = await servidor.register_namespace(URI)
     await cargar_modelos(servidor)
+    padim = await servidor.get_namespace_index(PADIM)
     compresor = await servidor.nodes.objects.get_child(f"{indice}:Compresor")
     evento = await servidor.get_event_generator(ua.ObjectIds.BaseEventType, compresor)
 
@@ -85,7 +91,9 @@ async def main(temperatura):
             try:
                 async with Client(AMBIENTAL, timeout=3) as cliente:
                     ns = await cliente.get_namespace_index("urn:frost-ctrl:servidor-ambiental")
-                    nodo = await cliente.nodes.objects.get_child([f"{ns}:Ambiente", f"{ns}:TemperatureC"])
+                    fuente = await cliente.nodes.objects.get_child(f"{ns}:Ambiente")
+                    ns_padim = await cliente.get_namespace_index(PADIM)
+                    nodo = await nodo_senal(fuente, ns, ns_padim, "TemperatureC")
                     while True:
                         valor = await nodo.read_value()
                         if type(valor) is not float or not math.isfinite(valor):
@@ -100,7 +108,7 @@ async def main(temperatura):
                "AmbientTemperatureC", "CommunicationError", "EnergyConsumptionKWh",
                "OverheatingAlarm", "StartThresholdC", "StopThresholdC",
                "OverheatingThresholdC", "RecoveryThresholdC")
-    nodos = [await compresor.get_child(f"{indice}:{nombre}") for nombre in nombres]
+    nodos = [await nodo_senal(compresor, indice, padim, nombre) for nombre in nombres]
 
     async with servidor:
         print("Servidor de refrigeración:", ENDPOINT)

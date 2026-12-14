@@ -1,9 +1,13 @@
 import asyncio
 from pathlib import Path
+import sys
 from time import monotonic
 
 from asyncua import Server, ua, uamethod
 
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from modelos_senales import PADIM, cargar_senales, nodo_senal
 
 async def main():
     servidor = Server()
@@ -13,9 +17,11 @@ async def main():
     await servidor.set_application_uri("urn:frost-ctrl:aplicacion:acceso")
 
     indice = await servidor.register_namespace("urn:frost-ctrl:servidor-acceso")
+    await cargar_senales(servidor, analogicas=False)
+    padim = await servidor.get_namespace_index(PADIM)
     await servidor.import_xml(Path(__file__).with_name("ServidorAcceso.NodeSet2.xml"))
     acceso = await servidor.nodes.objects.get_child(f"{indice}:Acceso")
-    puerta = await acceso.get_child(f"{indice}:DoorOpen")
+    puerta = await nodo_senal(acceso, indice, padim, "DoorOpen")
     mercancia = await acceso.get_child(f"{indice}:ProductQuantity")
     tiempo = await acceso.get_child(f"{indice}:DoorOpenTime")
     alarma = await acceso.get_child(f"{indice}:DoorOpenAlarm")

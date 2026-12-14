@@ -2,8 +2,12 @@ import asyncio
 import random
 import time
 from pathlib import Path
+import sys
 from asyncua import Server, ua, uamethod
 
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from modelos_senales import PADIM, cargar_senales, nodo_senal
 
 async def main():
     # 1. Crear y configurar el servidor OPC UA
@@ -17,15 +21,16 @@ async def main():
     uri = "urn:frost-ctrl:servidor-ambiental"
     idx = await server.register_namespace(uri)
     carpeta = Path(__file__).resolve().parent
-    await server.import_xml(str(carpeta / "Opc.Ua.Di.NodeSet2.xml"))
+    await cargar_senales(server)
+    padim = await server.get_namespace_index(PADIM)
     await server.import_xml(str(carpeta / "ServidorAmbiental.NodeSet2.xml"))
 
     # 3. Obtener el objeto y las variables que ya existen en el XML
     ambiente = server.get_node(ua.NodeId(1, idx))
     sensor = server.get_node(ua.NodeId(13, idx))
 
-    temperatura = await ambiente.get_child(f"{idx}:TemperatureC")
-    humedad = await ambiente.get_child(f"{idx}:HumidityPct")
+    temperatura = await nodo_senal(ambiente, idx, padim, "TemperatureC")
+    humedad = await nodo_senal(ambiente, idx, padim, "HumidityPct")
     alarma = await ambiente.get_child(f"{idx}:HighTemperatureAlarm")
     estado_valido = await ambiente.get_child(f"{idx}:ProcessStateValid")
     puerta_recibida = await ambiente.get_child(f"{idx}:ReceivedDoorOpen")
@@ -68,7 +73,7 @@ async def main():
     # 7. Arrancar y simular el ambiente cada 2 segundos
     async with server:
         print("FROST-CTRL - Servidor ambiental iniciado")
-        print("Modelo ambiental y DI cargados desde XML")
+        print("Modelo ambiental, DI, PA-DIM y Process Values cargados")
         print("Generador de eventos OPC UA configurado")
         print("Esperando estados por UpdateProcessState")
 
